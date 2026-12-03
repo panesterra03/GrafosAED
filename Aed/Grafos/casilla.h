@@ -1,0 +1,1 @@
+//aqui entra una casilla con tereno , altura propia, , camino si o no , peligrosidad si o no
