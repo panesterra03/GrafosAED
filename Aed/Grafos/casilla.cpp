@@ -24,3 +24,7 @@ void casilla::agregarAdyacente(casilla* c){
 void casilla::limpiarAdyacentes(){
     adyacentes.clear();
 }
+
+void casilla::mostrarCasilla(){
+ printf("Casilla: (%d, %d), Terreno: %d, Altura: %d, Camino: %s\n", columna, fila, static_cast<int>(terreno), altura, camino ? "Sí" : "No");
+}

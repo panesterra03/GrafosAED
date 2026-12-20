@@ -40,7 +40,8 @@ class casilla{
         int getAltura()const{return altura;};
         bool esCamino()const{return camino;};
         const vector<casilla*>& getAdyacentes()const{return adyacentes;};
+        void mostrarCasilla();
         //Getters
-};
+};  
 
 #endif
