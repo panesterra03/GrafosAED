@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include "grafos.h"
+#include "resultado.h"
 using namespace std;
 
 int main(){
@@ -56,4 +57,20 @@ int main(){
     for(const casilla* c : camino)
         cout << "(" << c->getColumna() << "," << c->getFila() << ") ";
     cout << endl;
+
+
+    //Cosas de IA: ejecuta las pruebas del mapa y guarda los resultados para el visor HTML
+    int pruebas[5][4] = {{2,3,6,9},{2,3,14,9},{10,1,14,9},{2,3,5,1},{14,9,10,1}};
+    vector<Consulta> consultas;
+    for(auto& p : pruebas){
+        Consulta q;
+        q.nivel = 1;
+        q.origen = g.getCasilla(p[0], p[1]);
+        q.destino = g.getCasilla(p[2], p[3]);
+        q.ruta = g.buscaBFSLvL1(*q.origen, *q.destino, &q.explorados);
+        consultas.push_back(q);
+    }
+    guardarResultados(consultas, "resultado.js");
+    cout << "resultado.js guardado" << endl;
+    //Cosas de IA
 }

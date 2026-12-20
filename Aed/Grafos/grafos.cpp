@@ -18,8 +18,10 @@ void grafos::agregarCasilla(casilla c){
     if(f >= 0 && f < alto && col >= 0 && col < ancho){
         mapa[f][col] = c;
     }
-}
-vector<casilla*> grafos::buscaBFSLvL1(casilla& origen, casilla& destino){
+}                                                                           //esto es de la ia v
+vector<casilla*> grafos::buscaBFSLvL1(casilla& origen, casilla& destino, vector<casilla*>* explorados){
+
+
     vector<casilla*> camino; 
 
 
@@ -33,6 +35,9 @@ vector<casilla*> grafos::buscaBFSLvL1(casilla& origen, casilla& destino){
     while (!pendientes.empty()) {
         casilla* actual = pendientes.front(); //saca elpriemer elemento 
         pendientes.erase(pendientes.begin()); //lo quita ya que lo estara visitando ahora
+    //Cosas de IA
+        if(explorados) explorados->push_back(actual); //Cosas de IA: guarda el orden de exploracion para el visor
+    //Cosas de IA
         if (actual == &destino) {
             while (actual != nullptr) {
                 camino.insert(camino.begin(), actual);//yo pense en poner push_front() pero no existe , la ia me dio esta forma de ponerlo
