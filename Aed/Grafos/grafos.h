@@ -27,6 +27,8 @@ class grafos{
 
         void cargar(const string& ruta);
         void construir();//rellena todo el mapa poniendole las casillas correspondientes
+        vector<casilla*> buscaBFSLvL1(casilla& origen, casilla& destino);
+        //busca el camino mas corto entre dos casillas, devuelve un vector con las casillas que forman el camino
 
         // Getters
         int getAncho()const{return ancho;};

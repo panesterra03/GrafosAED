@@ -17,9 +17,16 @@ int main(){
     cout << "\n";
 
     // 2. número de vecinas en las esquinas
-    cout << "(0,0): "   << g.getCasilla(0,0)->getAdyacentes().size()   << "\n";
-    cout << "(15,0): "  << g.getCasilla(15,0)->getAdyacentes().size()  << "\n";
-    cout << "(15,10): " << g.getCasilla(15,10)->getAdyacentes().size() << "\n";
+    cout << "(0,0): "  << g.getCasilla(0,0)->getAdyacentes().size()   << endl;
+    cout << "(13, 7): "<< g.getCasilla(13,7)->getAdyacentes().size()  << endl;
+    cout << "(4, 4): " << g.getCasilla(4,4)->getAdyacentes().size()   << endl;
+    cout << "(6,10): " << g.getCasilla(6,10)->getAdyacentes().size()  << endl;
+
+
+    g.getCasilla(0,0)->mostrarCasilla();
+    g.getCasilla(13,7)->mostrarCasilla();
+    g.getCasilla(4, 4)->mostrarCasilla();
+    g.getCasilla(6,10)->mostrarCasilla();
 
     // 3. suma total y reciprocidad
     int suma = 0;
@@ -34,8 +41,19 @@ int main(){
                 if(!esta) recip = false;
             }
         }
-    cout << "suma = " << suma << (recip ? "  reciprocas: ok" : "  NO reciprocas") << "\n";
+    cout << "suma = " << suma << (recip ? "  reciprocas: ok" : "  NO reciprocas") << endl;
  //test de la ia para comrpovar que se carga todo correctamente
 
 
+ //test humano de camino
+
+
+    cout << "prueba de camino" << endl;
+    casilla* origen = g.getCasilla(2, 3);
+    casilla* destino = g.getCasilla(14, 9);
+    vector<casilla*> camino = g.buscaBFSLvL1(*origen, *destino);
+    
+    for(const casilla* c : camino)
+        cout << "(" << c->getColumna() << "," << c->getFila() << ") ";
+    cout << endl;
 }

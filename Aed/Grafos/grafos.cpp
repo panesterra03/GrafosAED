@@ -1,6 +1,7 @@
 #include "grafos.h"
 #include <iostream>
-
+#include <set>
+#include <map>
 
 //Cosas de IA
 #include <fstream>
@@ -18,6 +19,40 @@ void grafos::agregarCasilla(casilla c){
         mapa[f][col] = c;
     }
 }
+vector<casilla*> grafos::buscaBFSLvL1(casilla& origen, casilla& destino){
+    vector<casilla*> camino; 
+
+
+    vector<casilla*> pendientes; 
+    set<casilla*> visitadas; // conjunto para almacenar las casillas visitadas y no repetir si entramos en un bucle
+    map<casilla*, casilla*> predecesores; //para recuperar despues
+
+    pendientes.push_back(&origen); 
+    visitadas.insert(&origen); 
+  
+    while (!pendientes.empty()) {
+        casilla* actual = pendientes.front(); //saca elpriemer elemento 
+        pendientes.erase(pendientes.begin()); //lo quita ya que lo estara visitando ahora
+        if (actual == &destino) {
+            while (actual != nullptr) {
+                camino.insert(camino.begin(), actual);//yo pense en poner push_front() pero no existe , la ia me dio esta forma de ponerlo
+                actual = predecesores[actual];
+            }
+            pendientes.clear(); // vacía la lista de pendientes para salir del bucle
+        }else{
+            for (casilla* vecino : actual->getAdyacentes()) {
+            if (visitadas.find(vecino) == visitadas.end()) {
+                pendientes.push_back(vecino);
+                visitadas.insert(vecino);
+                predecesores[vecino] = actual;
+            }
+        }}
+        
+    }
+       
+    return camino;
+}
+
 
 static Terreno aTerreno(char ch){
     switch(ch){
@@ -28,7 +63,7 @@ static Terreno aTerreno(char ch){
     }
 }
 
-//Cosas de IA
+//Cosas de IA : se usa la ia por que necesitamos rellenar el mapa con las casillas correspondientes y sus adyacentes y lo nuestro es realizar los grafos 
 void grafos::cargar(const string& ruta){
     ifstream f(ruta);
     if(!f){ cerr << "No se pudo abrir " << ruta << "\n"; return; }
