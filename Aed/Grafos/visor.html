@@ -31,24 +31,51 @@ dt{color:var(--mute)}dd{margin:0;text-align:right}
 #st{min-height:3em;margin:.2rem 0}
 .mute{color:var(--mute);font-size:.95rem}
 code{font-size:.9em}
+/*//Cosa de IA*/
+table{border-collapse:collapse;width:100%;min-width:560px}th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:.95rem}
+th{font-family:Cinzel,Georgia,serif;font-size:.8rem;color:var(--mute)}tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+.card.wide{overflow-x:auto}.brow{display:grid;grid-template-columns:230px 1fr;gap:2px 10px;align-items:center;margin:6px 0}
+.brow i{display:block;height:12px;border-radius:2px}.brow b{grid-column:1/-1;font-weight:400;font-size:.9rem;color:var(--mute)}
+/*//Cosa de IA*/
+/*//Cosa de IA*/
+.izq{flex:1 1 560px;min-width:0}.izq .map{flex:none}.izq table{min-width:0}
+/*//Cosa de IA*/
+/*//Cosa de IA*/
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:stretch;margin-bottom:16px}
+.top .izq2{flex:1 1 560px;min-width:0}.top .map{max-width:none;margin:0}
+.top .der{flex:0 0 300px;position:relative;min-height:260px}
+.top .der .card{position:absolute;inset:0;margin:0;overflow-y:auto}
+@media (max-width:900px){.top .der{flex:1 1 100%}.top .der .card{position:static;max-height:360px}}
+/*//Cosa de IA*/
 </style></head><body><div class="wrap">
 <h1>Visor de rutas</h1><div class="rule"></div>
 <p class="lede">Dibuja lo que calculó tu programa en C++: las casillas que visitó la búsqueda, en orden, y la ruta final, y comprueba cada resultado contra las pruebas del mapa.</p>
+<!--//Cosa de IA-->
+<div class="top">
+<div class="izq2">
 <div class="bar">
 <label class="btn">Cargar mapa.txt<input type="file" id="fm" accept=".txt,text/plain"></label>
 <label class="btn">Cargar resultado.js<input type="file" id="fr" accept=".js,.json,application/json,text/javascript"></label>
 <button class="btn main" id="ex">Ver ejemplo</button>
 <button class="btn" id="rp">Repetir animación</button>
 </div>
-<div class="grid">
 <div class="map"><svg id="sv" role="img" aria-label="Mapa hexagonal con la ruta"></svg></div>
-<aside>
-<div class="card"><h2>Consultas</h2><p id="sum" class="mute">–</p><div class="ql" id="ql"></div></div>
+</div>
+<div class="der">
+<div class="card"><h2>Consultas</h2><p id="sum" class="mute">–</p><!--//Cosa de IA--><div class="bar" id="tabs"></div><!--//Cosa de IA--><div class="ql" id="ql"></div></div>
+</div>
+</div>
 <div class="card"><h2>Resultado</h2><p id="st" aria-live="polite"></p>
-<dl><dt>Nivel</dt><dd id="i-n">–</dd><dt id="i-kc">Saltos</dt><dd id="i-c">–</dd><dt>Casillas en la ruta</dt><dd id="i-l">–</dd><dt>Casillas exploradas</dt><dd id="i-e">–</dd><dt>Ruta continua</dt><dd id="i-k">–</dd><dt>Prueba del mapa</dt><dd id="i-p">–</dd></dl></div>
+<dl><dt>Nivel</dt><dd id="i-n">–</dd><dt id="i-kc">Saltos</dt><dd id="i-c">–</dd><!--//Cosa de IA--><dt>Dice el modelo</dt><dd id="i-d">–</dd><dt>Horas reales</dt><dd id="i-h">–</dd><dt>Real − dicho</dt><dd id="i-x">–</dd><!--//Cosa de IA--><dt>Casillas en la ruta</dt><dd id="i-l">–</dd><dt>Casillas exploradas</dt><dd id="i-e">–</dd><dt>Ruta continua</dt><dd id="i-k">–</dd></dl>
+<!--//Cosa de IA-->
+<p class="mute">Niveles 1 y 2 no conocen las horas: se supone 1 salto = 1 h. Horas reales = coste de cada casilla (camino 0,4 · llanura 0,5 · bosque 0,75 · agua 1,5 · montaña 15) por la pendiente (1 − 0,1 × desnivel), calculado sobre la ruta que devolvió C++.</p>
+<!--//Cosa de IA--></div>
+<!--//Cosa de IA-->
+<!--//Cosa de IA-->
 <div class="card"><h2>Cómo usarlo</h2><ol class="mute"><li>Ejecuta <code>./prog</code> en la carpeta del proyecto: crea <code>resultado.js</code>.</li><li>Deja este <code>visor.html</code> en esa misma carpeta y ábrelo con doble clic. Pulsa F5 cada vez que vuelvas a ejecutar.</li><li>Si cambias el mapa, usa «Cargar mapa.txt».</li></ol>
 <p class="mute">Rojo claro: casillas visitadas, en el orden en que se visitaron. Línea de puntos: ruta final. Punto marrón: casilla de camino.</p></div>
-</aside></div></div>
+<!--//Cosa de IA-->
+</div>
 <script src="resultado.js"></script>
 <script>
 (()=>{
@@ -114,6 +141,17 @@ const adj=(a,b)=>D[a[1]&1].some(([dc,dr])=>a[0]+dc===b[0]&&a[1]+dr===b[1]);
 const msg=t=>{$('st').textContent=t};
 const setv=(id,t,good)=>{const e=$(id);e.textContent=t;e.className=good===undefined?'':good?'ok':'bad'};
 let M=null,RS=[],cur=-1,ov=[],gP=null,tm;
+//Cosa de IA
+let nivelSel=1;
+//Cosa de IA
+//Cosa de IA
+const NN={1:'BFS',2:'BFS sin montañas',3:'Dijkstra por terreno',4:'Dijkstra con pendiente'},NC={1:'#8c2a22',2:'#b0852a',3:'#2f5d4a',4:'#2a5a9c'};
+const CT={'.':.5,f:.75,'~':1.5,M:15},cste=([c,r])=>M.cam[r][c]==='x'?.4:(CT[M.ter[r][c]]??.5);
+const horas=ru=>{let t=0;for(let k=1;k<ru.length;k++){const a=ru[k-1],b=ru[k];t+=cste(b)*(1-(+M.alt[a[1]][a[0]]-+M.alt[b[1]][b[0]])*.1)}return t};
+const dice=q=>!q.ruta.length?null:(q.nivel||1)<=2?q.ruta.length-1:q.coste;   // lo que afirma el propio modelo (viene de C++)
+const real=q=>q.ruta.length?horas(q.ruta):null;
+const h2=v=>v==null?'–':v.toFixed(2)+' h',sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)+' h',pk=q=>q.de+'|'+q.a;
+//Cosa de IA
 function parseMapa(txt){
  const t=txt.trim().split(/\s+/);let i=0;
  const w=+t[i++],h=+t[i++];
@@ -132,6 +170,10 @@ function draw(){
   el('polygon',{points:pts(x,y),fill:COL[M.ter[r][c]]||COL['.'],stroke:'#7d6642','stroke-width':.8},sv);
   if(M.cam[r][c]==='x')el('circle',{cx:x,cy:y,r:3,fill:'#6b4a2b'},sv);
  }
+//Cosa de IA: en el nivel 4 se escribe la altura de cada casilla en su parte de abajo
+ if(nivelSel===4)for(let r=0;r<M.h;r++)for(let c=0;c<M.w;c++){const[x,y]=px(c,r);
+  el('text',{x:x,y:y+15,'text-anchor':'middle','font-size':9.5,'font-weight':700,fill:'#3a2a14',stroke:'#efe3c4','stroke-width':2.2,'paint-order':'stroke','font-family':'Cinzel,Georgia,serif'},sv).textContent=M.alt[r][c]}
+ //Cosa de IA
  for(let r=0;r<M.h;r++)for(let c=0;c<M.w;c++){const[x,y]=px(c,r);ov[r*M.w+c]=el('polygon',{points:pts(x,y),fill:'#8c2a22','fill-opacity':0},sv)}
  gP=el('g',{},sv);
 }
@@ -154,7 +196,11 @@ function info(q){
  const n=q.nivel||1;
  setv('i-n',n);
  $('i-kc').textContent=n>=3?'Coste':'Saltos';
- setv('i-c',q.coste<0?'sin ruta':q.coste);setv('i-l',q.ruta.length||'–');setv('i-e',q.explorados.length);
+ setv('i-c',q.coste<0?'sin ruta':q.coste);
+ //Cosa de IA
+ setv('i-d',q.ruta.length?(n<=2?dice(q)+' saltos ≈ '+h2(dice(q)):h2(dice(q))):'sin ruta');setv('i-h',h2(real(q)));setv('i-x',q.ruta.length?sg(real(q)-dice(q)):'–');
+ //Cosa de IA
+setv('i-l',q.ruta.length||'–');setv('i-e',q.explorados.length);
  let bad=-1;
  for(let k=1;k<q.ruta.length;k++)if(!adj(q.ruta[k-1],q.ruta[k])){bad=k;break}
  const ends=!q.ruta.length||(String(q.ruta[0])===String(q.de)&&String(q.ruta[q.ruta.length-1])===String(q.a));
@@ -162,9 +208,6 @@ function info(q){
  else if(bad>=0)setv('i-k','no: el paso '+bad+' no es entre vecinas',false);
  else if(!ends)setv('i-k','no empieza o acaba donde debe',false);
  else setv('i-k','sí',true);
- const e=esperado(q);
- if(e===null)setv('i-p','sin prueba para este par');
- else setv('i-p',q.coste===e?'coincide (esperado '+e+')':'esperado '+e+', salió '+q.coste,q.coste===e);
  msg(q.ruta.length?'Ruta encontrada.':'No hay ruta entre esas casillas.');
 }
 function play(){
@@ -179,11 +222,23 @@ function play(){
 function show(){draw();if(M&&cur>=0)play()}
 function renderList(){
  const ql=$('ql');ql.replaceChildren();
+ //Cosa de IA
+ const tabs=$('tabs');tabs.replaceChildren();
+ [1,2,3,4].forEach(n=>{const t=document.createElement('button');t.className='btn';t.setAttribute('aria-pressed',n===nivelSel);t.textContent='Nivel '+n;
+  t.addEventListener('click',()=>{nivelSel=n;cur=RS.findIndex(q=>(q.nivel||1)===n);renderList();show()});tabs.appendChild(t)});
+ //Cosa de IA
  let ok=0,tot=0;
+ //Cosa de IA
+ let nn=0;
+ //Cosa de IA
  RS.forEach((q,i)=>{
+  //Cosa de IA
+  if((q.nivel||1)!==nivelSel)return;
+  nn++;   // numero del viaje dentro del nivel (1 al 9)
+  //Cosa de IA
   const s=estado(q);if(s!==null){tot++;if(s)ok++}
   const b=document.createElement('button');b.className='btn';b.setAttribute('aria-pressed',i===cur);
-  b.textContent=`${i+1}. (${q.de}) → (${q.a})  ${s===null?'':s?'✓':'✗'}`;
+  b.textContent=`${nn}. (${q.de}) → (${q.a})  ${s===null?'':s?'✓':'✗'}`;
   b.addEventListener('click',()=>{cur=i;renderList();show()});
   ql.appendChild(b);
  });
@@ -192,14 +247,21 @@ function renderList(){
 function cargarRes(list){
  if(!Array.isArray(list))list=[list];
  list.forEach((q,i)=>{if(!(q&&q.de&&q.a&&Array.isArray(q.ruta)&&Array.isArray(q.explorados)&&typeof q.coste==='number'))throw new Error('la consulta '+(i+1)+' no tiene todos los campos (de, a, ruta, explorados, coste)')});
- RS=list;cur=list.length?0:-1;renderList();show();
+ RS=list.slice().sort((a,b)=>(a.nivel||1)-(b.nivel||1)); //Cosa de IA: agrupa por niveles
+ cur=list.length?0:-1;
+ //Cosa de IA
+ nivelSel=RS.length?(RS[0].nivel||1):1;
+ //Cosa de IA
+renderList();show();
 }
 const leer=(id,fn)=>$(id).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;f.text().then(fn)});
 leer('fm',x=>{try{M=parseMapa(x);renderList();show()}catch(err){msg('mapa.txt: '+err.message)}});
 leer('fr',x=>{try{const t=x.trim();cargarRes(t[0]==='{'?JSON.parse(t):JSON.parse(t.slice(t.indexOf('['),t.lastIndexOf(']')+1)))}catch(err){msg('resultado: '+err.message)}});
 $('ex').addEventListener('click',()=>{cargarRes(EJEMPLO);msg('Ejemplo: resultados de BFS (nivel 1) sobre este mapa.')});
 $('rp').addEventListener('click',()=>{if(M&&cur>=0)play()});
-try{M=parseMapa(MAPA_INCRUSTADO)}catch(err){msg('Mapa incrustado: '+err.message)}
+//Cosa de IA: usa el mapa.txt que guardo C++ en resultado.js
+try{M=parseMapa(window.MAPA||MAPA_INCRUSTADO)}catch(err){msg('Mapa incrustado: '+err.message)}
+//Cosa de IA
 if(window.RESULTADOS&&window.RESULTADOS.length){try{cargarRes(window.RESULTADOS)}catch(err){msg('resultado.js: '+err.message)}}
 else{renderList();show();msg('No encuentro resultado.js junto a este archivo. Ejecuta ./prog en la carpeta del proyecto y recarga, o pulsa Ver ejemplo.')}
 })();

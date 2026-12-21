@@ -69,8 +69,38 @@ int main(){
         q.destino = g.getCasilla(p[2], p[3]);
         q.ruta = g.buscaBFSLvL1(*q.origen, *q.destino, &q.explorados);
         consultas.push_back(q);
+    } //IA - Prebas del nivel 3
+    for(auto& p : pruebas){
+        Consulta q;
+        q.nivel = 3;
+        q.origen = g.getCasilla(p[0], p[1]);
+        q.destino = g.getCasilla(p[2], p[3]);
+        q.ruta = g.buscaDijkstraLvL3(*q.origen, *q.destino, &q.explorados, &q.coste);
+        consultas.push_back(q);
+
+        cout << "dijkstra (" << p[0] << "," << p[1] << ") -> (" << p[2] << "," << p[3] << "): ";
+        for(const casilla* c : q.ruta)
+            cout << "(" << c->getColumna() << "," << c->getFila() << ") ";
+        cout << " coste = " << q.coste << endl;
     }
-    guardarResultados(consultas, "resultado.js");
+    
+    //Cosa de IA: niveles 2 y 4 con las pruebas del mapa, y 4 pares extra con los 4 niveles
+    auto ejecutar = [&](int n, const int* p){
+        Consulta q; q.nivel = n;
+        q.origen = g.getCasilla(p[0], p[1]);
+        q.destino = g.getCasilla(p[2], p[3]);
+        if(n == 1)      q.ruta = g.buscaBFSLvL1(*q.origen, *q.destino, &q.explorados);
+        else if(n == 2) q.ruta = g.buscaBFSLvL2(*q.origen, *q.destino, &q.explorados);
+        else if(n == 3) q.ruta = g.buscaDijkstraLvL3(*q.origen, *q.destino, &q.explorados, &q.coste);
+        else            q.ruta = g.buscaDijkstraLvL4(*q.origen, *q.destino, &q.explorados, &q.coste);
+        consultas.push_back(q);
+    };
+    for(auto& p : pruebas) ejecutar(2, p);
+    for(auto& p : pruebas) ejecutar(4, p);
+    int extras[4][4] = {{7,8,15,3},{1,5,14,2},{2,6,11,7},{6,7,14,6}};   // uno por mejora: 1->2, 2->3, 3->4 y los cuatro
+    for(auto& p : extras) for(int n = 1; n <= 4; n++) ejecutar(n, p);
+    //Cosa de IA
+    guardarResultados(consultas, "resultado.js", "mapa.txt");  //Cosa de IA: guarda tambien el mapa
     cout << "resultado.js guardado" << endl;
     //Cosas de IA
 }
