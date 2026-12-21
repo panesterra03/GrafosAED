@@ -12,6 +12,7 @@ grafos::grafos(int a, int b){
     alto = b;
     mapa.resize(alto, vector<casilla>(ancho));
 }
+
 void grafos::agregarCasilla(casilla c){
     int f = c.getFila();
     int col = c.getColumna();
@@ -19,6 +20,7 @@ void grafos::agregarCasilla(casilla c){
         mapa[f][col] = c;
     }
 }                                                                           //esto es de la ia v
+
 vector<casilla*> grafos::buscaBFSLvL1(casilla& origen, casilla& destino, vector<casilla*>* explorados){
 
 
@@ -58,6 +60,49 @@ vector<casilla*> grafos::buscaBFSLvL1(casilla& origen, casilla& destino, vector<
     return camino;
 }
 
+vector<casilla*> grafos::buscaBFSLvL2(casilla& origen, casilla& destino, vector<casilla*>* explorados){
+
+
+    vector<casilla*> camino; 
+
+
+    vector<casilla*> pendientes; 
+    set<casilla*> visitadas; // conjunto para almacenar las casillas visitadas y no repetir si entramos en un bucle
+    map<casilla*, casilla*> predecesores; //para recuperar despues
+
+    pendientes.push_back(&origen); 
+    visitadas.insert(&origen); 
+  
+    while (!pendientes.empty()) {
+        
+        casilla* actual = pendientes.front(); //saca elpriemer elemento 
+        pendientes.erase(pendientes.begin()); //lo quita ya que lo estara visitando ahora
+        if(!(actual->getTerreno() == Terreno::Montana)){
+   
+   
+    //Cosas de IA
+        if(explorados) explorados->push_back(actual); //Cosas de IA: guarda el orden de exploracion para el visor
+    //Cosas de IA
+        if (actual == &destino) {
+            while (actual != nullptr) {
+                camino.insert(camino.begin(), actual);//yo pense en poner push_front() pero no existe , la ia me dio esta forma de ponerlo
+                actual = predecesores[actual];
+            }
+            pendientes.clear(); // vacía la lista de pendientes para salir del bucle
+        }else{
+            for (casilla* vecino : actual->getAdyacentes()) {
+            if (visitadas.find(vecino) == visitadas.end()) {
+                pendientes.push_back(vecino);
+                visitadas.insert(vecino);
+                predecesores[vecino] = actual;
+            }
+        }}
+        
+    }
+}
+       
+    return camino;
+}
 
 static Terreno aTerreno(char ch){
     switch(ch){
@@ -119,6 +164,7 @@ void grafos::construir(){
         }
     }
 }
+
 casilla* grafos::getCasilla(int c, int f){
     if(f >= 0 && f < alto && c >= 0 && c < ancho){
         return &mapa[f][c];
