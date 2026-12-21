@@ -12,6 +12,7 @@ grafos::grafos(int a, int b){
     alto = b;
     mapa.resize(alto, vector<casilla>(ancho));
 }
+
 void grafos::agregarCasilla(casilla c){
     int f = c.getFila();
     int col = c.getColumna();
@@ -19,6 +20,7 @@ void grafos::agregarCasilla(casilla c){
         mapa[f][col] = c;
     }
 }                                                                           //esto es de la ia v
+
 vector<casilla*> grafos::buscaBFSLvL1(casilla& origen, casilla& destino, vector<casilla*>* explorados){
 
 
@@ -58,6 +60,95 @@ vector<casilla*> grafos::buscaBFSLvL1(casilla& origen, casilla& destino, vector<
     return camino;
 }
 
+vector<casilla*> grafos::buscaBFSLvL2(casilla& origen, casilla& destino, vector<casilla*>* explorados){
+
+
+    vector<casilla*> camino; 
+
+
+    vector<casilla*> pendientes; 
+    set<casilla*> visitadas; // conjunto para almacenar las casillas visitadas y no repetir si entramos en un bucle
+    map<casilla*, casilla*> predecesores; //para recuperar despues
+
+    pendientes.push_back(&origen); 
+    visitadas.insert(&origen); 
+  
+    while (!pendientes.empty()) {
+        
+        casilla* actual = pendientes.front(); //saca elpriemer elemento 
+        pendientes.erase(pendientes.begin()); //lo quita ya que lo estara visitando ahora
+        if(!(actual->getTerreno() == Terreno::Montana)){
+   
+   
+    //Cosas de IA
+        if(explorados) explorados->push_back(actual); //Cosas de IA: guarda el orden de exploracion para el visor
+    //Cosas de IA
+        if (actual == &destino) {
+            while (actual != nullptr) {
+                camino.insert(camino.begin(), actual);//yo pense en poner push_front() pero no existe , la ia me dio esta forma de ponerlo
+                actual = predecesores[actual];
+            }
+            pendientes.clear(); // vacía la lista de pendientes para salir del bucle
+        }else{
+            for (casilla* vecino : actual->getAdyacentes()) {
+            if (visitadas.find(vecino) == visitadas.end()) {
+                pendientes.push_back(vecino);
+                visitadas.insert(vecino);
+                predecesores[vecino] = actual;
+            }
+        }}
+        
+    }
+}
+       
+    return camino;
+}
+
+vector<casilla*> grafos::buscaDijkstraLvL3(casilla& origen, casilla& destino, vector<casilla*>* explorados){
+
+    vector<casilla*> camino; 
+
+    vector<casilla*> pendientes; 
+    map<casilla*, casilla*> predecesores; //para recuperar despues
+    map<casilla*, double> Peso; //para recuperar despues
+    vector<casilla*> candidatos;
+
+    pendientes.push_back(&origen); 
+    Peso[&origen] = 0;
+    while (!pendientes.empty()) {//ahora hay ciclicos 
+        
+        casilla* actual = pendientes.front(); //saca elpriemer elemento 
+        pendientes.erase(pendientes.begin()); //lo quita ya que lo estara visitando ahora
+       
+        Peso[actual] = coste(actual); //actualiza el peso de la casilla actual
+   
+    //Cosas de IA
+        if(explorados) explorados->push_back(actual); //Cosas de IA: guarda el orden de exploracion para el visor
+    //Cosas de IA
+
+
+        if (actual == &destino) {
+            camino =recontruirCamino(&destino,predecesores);
+        }else{
+            for (casilla* vecino : actual->getAdyacentes()) {
+          
+        }
+        
+    }
+}
+     
+    return camino;
+}
+vector<casilla*> recontruirCamino(casilla* destino, map<casilla*, casilla*>& predecesores){
+    vector<casilla*> camino;
+    while (destino != nullptr) {
+        camino.insert(camino.begin(), destino);
+        destino = predecesores[destino];
+    }
+    return camino;
+}
+
+
 
 static Terreno aTerreno(char ch){
     switch(ch){
@@ -96,6 +187,11 @@ void grafos::cargar(const string& ruta){
 }
 //Cosas de IA
 
+
+
+
+
+
 void grafos::construir(){
     for(int f = 0; f < alto; f++){
         for(int c = 0; c < ancho; c++){
@@ -119,9 +215,25 @@ void grafos::construir(){
         }
     }
 }
+
 casilla* grafos::getCasilla(int c, int f){
     if(f >= 0 && f < alto && c >= 0 && c < ancho){
         return &mapa[f][c];
     }
     return nullptr;
+}
+
+
+double static coste (casilla* a){//valores cambiantes , se ira viendo , pero por ahora asi
+double valor=0.4;//valor por defecto si es camino no se toca
+    if(!a->esCamino()) {
+        switch(a->getTerreno()){
+            case Terreno::Llanura: valor=0.5;
+            case Terreno::Bosque:  valor=0.75;
+            case Terreno::Agua:    valor=1.5;
+            case Terreno::Montana: valor=15.0;
+        }
+    }
+ 
+    return valor;
 }
