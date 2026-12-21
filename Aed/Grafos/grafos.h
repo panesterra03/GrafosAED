@@ -3,8 +3,10 @@
 #define GRAFOS_H
 
 #include <vector>
+#include <map>
 #include "casilla.h"
 #include <string>
+
 
 using namespace std;
 
@@ -27,10 +29,11 @@ class grafos{
 
         void cargar(const string& ruta);
         void construir();//rellena todo el mapa poniendole las casillas correspondientes
+        vector<casilla*> recontruirCamino(casilla* destino, map<casilla*, casilla*>& predecesores);
         vector<casilla*> buscaBFSLvL1(casilla& origen, casilla& destino, vector<casilla*>* explorados = nullptr);
         vector<casilla*> buscaBFSLvL2(casilla& origen, casilla& destino, vector<casilla*>* explorados = nullptr);
         vector<casilla*> buscaDijkstraLvL3(casilla& origen, casilla& destino, vector<casilla*>* explorados=nullptr, double* costeTotal=nullptr);
-        vector<casilla*> buscaAEstrellaLvL1(casilla& origen, casilla& destino, vector<casilla*>* explorados = nullptr);
+        vector<casilla*> buscaDijkstraLvL4(casilla& origen, casilla& destino, vector<casilla*>* explorados=nullptr, double* costeTotal=nullptr);
         //busca el camino mas corto entre dos casillas, devuelve un vector con las casillas que forman el camino
 
         // Getters
