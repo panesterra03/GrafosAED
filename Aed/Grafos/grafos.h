@@ -29,6 +29,7 @@ class grafos{
         void construir();//rellena todo el mapa poniendole las casillas correspondientes
         vector<casilla*> buscaBFSLvL1(casilla& origen, casilla& destino, vector<casilla*>* explorados = nullptr);
         vector<casilla*> buscaBFSLvL2(casilla& origen, casilla& destino, vector<casilla*>* explorados = nullptr);
+        vector<casilla*> buscaAEstrellaLvL1(casilla& origen, casilla& destino, vector<casilla*>* explorados = nullptr);
         //busca el camino mas corto entre dos casillas, devuelve un vector con las casillas que forman el camino
 
         // Getters
