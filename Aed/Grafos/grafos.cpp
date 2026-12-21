@@ -104,7 +104,24 @@ vector<casilla*> grafos::buscaBFSLvL2(casilla& origen, casilla& destino, vector<
     return camino;
 }
 
-vector<casilla*> grafos::buscaDijkstraLvL3(casilla& origen, casilla& destino, vector<casilla*>* explorados){
+
+---------------------------------------------
+double static coste (casilla* a){//valores cambiantes , se ira viendo , pero por ahora asi
+double valor=0.4;//valor por defecto si es camino no se toca
+    if(!a->esCamino()) {
+        switch(a->getTerreno()){
+            case Terreno::Llanura: valor = 0.5;  break;
+            case Terreno::Bosque:  valor = 0.75; break;
+            case Terreno::Agua:    valor = 1.5;  break;
+            case Terreno::Montana: valor = 15.0; break;
+        }
+    }
+ 
+    return valor;
+}
+
+
+vector<casilla*> grafos::buscaDijkstraLvL3(casilla& origen, casilla& destino, vector<casilla*>* explorados, double* costeTotal){
 
     vector<casilla*> camino; 
 
@@ -116,29 +133,49 @@ vector<casilla*> grafos::buscaDijkstraLvL3(casilla& origen, casilla& destino, ve
     pendientes.push_back(&origen); 
     Peso[&origen] = 0;
     while (!pendientes.empty()) {//ahora hay ciclicos 
-        
-        casilla* actual = pendientes.front(); //saca elpriemer elemento 
-        pendientes.erase(pendientes.begin()); //lo quita ya que lo estara visitando ahora
-       
-        Peso[actual] = coste(actual); //actualiza el peso de la casilla actual
    
-    //Cosas de IA
-        if(explorados) explorados->push_back(actual); //Cosas de IA: guarda el orden de exploracion para el visor
-    //Cosas de IA
 
+        // escoger el candidato de menos peso acumulado
+        int mejor = 0;
+        for (int i = 1; i < (int)pendientes.size(); i++) {
+            if (Peso[pendientes[i]] < Peso[pendientes[mejor]]) {
+                mejor = i;
+            }
+        }
+        casilla* actual = pendientes[mejor];
+        pendientes.erase(pendientes.begin() + mejor);
+
+        if(explorados) explorados->push_back(actual);
 
         if (actual == &destino) {
-            camino =recontruirCamino(&destino,predecesores);
-        }else{
-            for (casilla* vecino : actual->getAdyacentes()) {
-          
+            camino = reconstruirCamino(&destino, predecesores);
+            if(costeTotal) *costeTotal = Peso[&destino];
+            pendientes.clear();
+        } else {
+            // comprobar pasando por el actual a los vecinos
+             for (int i = 0; i < (int)actual->getAdyacentes().size(); i++) {
+                casilla* vecino = actual->getAdyacentes()[i];
+
+                if (Peso.count(vecino) == 0) {   // primera vez que lo vemos
+                    Peso[vecino] = 1000000000;   
+                    pendientes.push_back(vecino);
+                }
+
+                double nuevoPeso = Peso[actual] + coste(vecino);
+                if (nuevoPeso < Peso[vecino]) {   // pasando por actual llegamos mas barato
+                    Peso[vecino] = nuevoPeso;
+                    predecesores[vecino] = actual;
+                }
+            }
         }
-        
     }
-}
-     
+
     return camino;
 }
+
+
+
+
 vector<casilla*> recontruirCamino(casilla* destino, map<casilla*, casilla*>& predecesores){
     vector<casilla*> camino;
     while (destino != nullptr) {
@@ -224,16 +261,4 @@ casilla* grafos::getCasilla(int c, int f){
 }
 
 
-double static coste (casilla* a){//valores cambiantes , se ira viendo , pero por ahora asi
-double valor=0.4;//valor por defecto si es camino no se toca
-    if(!a->esCamino()) {
-        switch(a->getTerreno()){
-            case Terreno::Llanura: valor=0.5;
-            case Terreno::Bosque:  valor=0.75;
-            case Terreno::Agua:    valor=1.5;
-            case Terreno::Montana: valor=15.0;
-        }
-    }
- 
-    return valor;
-}
+

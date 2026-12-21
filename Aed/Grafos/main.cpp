@@ -69,7 +69,21 @@ int main(){
         q.destino = g.getCasilla(p[2], p[3]);
         q.ruta = g.buscaBFSLvL1(*q.origen, *q.destino, &q.explorados);
         consultas.push_back(q);
+    } //IA - Prebas del nivel 3
+    for(auto& p : pruebas){
+        Consulta q;
+        q.nivel = 3;
+        q.origen = g.getCasilla(p[0], p[1]);
+        q.destino = g.getCasilla(p[2], p[3]);
+        q.ruta = g.buscaDijkstraLvL3(*q.origen, *q.destino, &q.explorados, &q.coste);
+        consultas.push_back(q);
+
+        cout << "dijkstra (" << p[0] << "," << p[1] << ") -> (" << p[2] << "," << p[3] << "): ";
+        for(const casilla* c : q.ruta)
+            cout << "(" << c->getColumna() << "," << c->getFila() << ") ";
+        cout << " coste = " << q.coste << endl;
     }
+    
     guardarResultados(consultas, "resultado.js");
     cout << "resultado.js guardado" << endl;
     //Cosas de IA
